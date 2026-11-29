@@ -1,0 +1,447 @@
+Aqui está uma versão aprimorada da sua calculadora, com design mais profissional, animações nas teclas e alguns refinamentos de usabilidade:
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1423">
+  <title>Calculadora Profissional</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0f1a;
+      --panel: #141b2b;
+      --panel-border: #2a3650;
+      --screen: #0d1424;
+      --key: #1e2a3f;
+      --key-hover: #2d3d5c;
+      --key-active: #3a4d70;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-active: #4f46e5;
+      --text: #f1f5f9;
+      --text-dim: #94a3b8;
+      --danger: #f43f5e;
+      --success: #10b981;
+      --shadow: 0 25px 80px rgba(0, 0, 0, 0.6);
+      --radius: 20px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(ellipse at 20% 0%, #1e293b 0%, var(--bg) 60%);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    .calculator {
+      width: min(100%, 400px);
+      padding: 24px;
+      border-radius: 28px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      animation: floatIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 0 4px;
+    }
+    .top h1 {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top h1::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .tag {
+      color: var(--text-dim);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .screen {
+      min-height: 130px;
+      padding: 20px 18px;
+      margin-bottom: 20px;
+      border-radius: var(--radius);
+      background: var(--screen);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      text-align: right;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: inset 0 2px 12px rgba(0,0,0,0.4);
+      position: relative;
+    }
+    .screen::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(99,102,241,0.3), transparent);
+    }
+    #history {
+      min-height: 22px;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      font-weight: 400;
+      overflow-wrap: anywhere;
+      opacity: 0.8;
+      transition: opacity 0.3s;
+      letter-spacing: 0.02em;
+    }
+    #display {
+      font-size: clamp(2.2rem, 9vw, 3rem);
+      font-weight: 700;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+      letter-spacing: -0.02em;
+      transition: transform 0.15s ease;
+    }
+    #display.pop {
+      animation: pop 0.2s ease;
+    }
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    button {
+      border: 0;
+      min-height: 64px;
+      border-radius: 16px;
+      cursor: pointer;
+      background: var(--key);
+      color: var(--text);
+      font: inherit;
+      font-size: 1.2rem;
+      font-weight: 600;
+      transition: background var(--transition), transform 0.1s ease, box-shadow 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    button::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.15) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    button:hover {
+      background: var(--key-hover);
+    }
+    button:hover::before {
+      opacity: 1;
+    }
+    button:active {
+      transform: scale(0.93);
+      background: var(--key-active);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.02);
+    }
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    button.operator {
+      color: #c7d2fe;
+      background: #2d3a5c;
+    }
+    button.operator:hover {
+      background: #3a4a72;
+    }
+    button.action {
+      color: #fda4af;
+      background: #3b1f2e;
+    }
+    button.action:hover {
+      background: #4d2a3d;
+    }
+    button.equals {
+      background: var(--accent);
+      color: #fff;
+      grid-row: span 2;
+      font-size: 1.4rem;
+      box-shadow: 0 4px 16px rgba(99,102,241,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    button.equals:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 6px 24px rgba(99,102,241,0.5);
+    }
+    button.equals:active {
+      background: var(--accent-active);
+    }
+    button.zero {
+      grid-column: span 2;
+    }
+    .hint {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.72rem;
+      letter-spacing: 0.02em;
+      opacity: 0.7;
+    }
+    @media (max-width: 380px) {
+      .calculator { padding: 18px; }
+      button { min-height: 56px; font-size: 1.1rem; }
+      .keys { gap: 8px; }
+      .screen { min-height: 110px; padding: 16px 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator" aria-label="Calculadora digital">
+    <header class="top">
+      <h1>Calculadora</h1>
+      <span class="tag">PRO</span>
+    </header>
+
+    <section class="screen" aria-live="polite" aria-atomic="true">
+      <div id="history"></div>
+      <div id="display">0</div>
+    </section>
+
+    <section class="keys" aria-label="Teclado da calculadora">
+      <button class="action" data-action="clear">AC</button>
+      <button class="action" data-action="delete">DEL</button>
+      <button class="operator" data-value="%">%</button>
+      <button class="operator" data-value="÷">÷</button>
+
+      <button data-value="7">7</button>
+      <button data-value="8">8</button>
+      <button data-value="9">9</button>
+      <button class="operator" data-value="×">×</button>
+
+      <button data-value="4">4</button>
+      <button data-value="5">5</button>
+      <button data-value="6">6</button>
+      <button class="operator" data-value="−">−</button>
+
+      <button data-value="1">1</button>
+      <button data-value="2">2</button>
+      <button data-value="3">3</button>
+      <button class="operator" data-value="+">+</button>
+
+      <button class="zero" data-value="0">0</button>
+      <button data-value=".">,</button>
+      <button class="equals" data-action="equals">=</button>
+    </section>
+    <p class="hint">Use o teclado ou toque nos botões</p>
+  </main>
+
+  <script>
+    (() => {
+      const display = document.getElementById('display');
+      const history = document.getElementById('history');
+      let current = '0';
+      let stored = null;
+      let operator = null;
+      let waitingForOperand = false;
+      let justCalculated = false;
+
+      const popAnimation = () => {
+        display.classList.remove('pop');
+        void display.offsetWidth;
+        display.classList.add('pop');
+      };
+
+      const render = () => {
+        display.textContent = current.replace('.', ',');
+        popAnimation();
+      };
+
+      const clear = () => {
+        current = '0';
+        stored = null;
+        operator = null;
+        waitingForOperand = false;
+        justCalculated = false;
+        history.textContent = '';
+        render();
+      };
+
+      const inputDigit = (digit) => {
+        if (waitingForOperand || justCalculated) {
+          current = digit;
+          waitingForOperand = false;
+          justCalculated = false;
+        } else {
+          current = current === '0' ? digit : current + digit;
+        }
+        render();
+      };
+
+      const inputDecimal = () => {
+        if (waitingForOperand || justCalculated) {
+          current = '0.';
+          waitingForOperand = false;
+          justCalculated = false;
+        } else if (!current.includes('.')) {
+          current += '.';
+        }
+        render();
+      };
+
+      const calculate = (a, b, op) => {
+        switch (op) {
+          case '+': return a + b;
+          case '−': return a - b;
+          case '×': return a * b;
+          case '÷': return b === 0 ? NaN : a / b;
+          case '%': return a % b;
+          default: return b;
+        }
+      };
+
+      const format = (n) => {
+        if (!Number.isFinite(n)) return 'Erro';
+        return String(Number.parseFloat(n.toPrecision(12)));
+      };
+
+      const chooseOperator = (nextOperator) => {
+        const value = Number(current);
+        if (operator && !waitingForOperand) {
+          const result = calculate(stored, value, operator);
+          current = format(result);
+          if (current === 'Erro') {
+            render();
+            history.textContent = 'Operação inválida';
+            return;
+          }
+          stored = Number(current);
+          render();
+        } else {
+          stored = value;
+        }
+        operator = nextOperator;
+        waitingForOperand = true;
+        justCalculated = false;
+        history.textContent = `${format(stored)} ${operator}`;
+      };
+
+      const equals = () => {
+        if (!operator || stored === null) return;
+        const expression = `${format(stored)} ${operator} ${current}`;
+        const result = calculate(stored, Number(current), operator);
+        current = format(result);
+        history.textContent = `${expression} =`;
+        stored = null;
+        operator = null;
+        waitingForOperand = true;
+        justCalculated = true;
+        render();
+      };
+
+      const percent = () => {
+        current = format(Number(current) / 100);
+        render();
+      };
+
+      const del = () => {
+        if (waitingForOperand || justCalculated) return;
+        current = current.length > 1 ? current.slice(0, -1) : '0';
+        if (current === '-') current = '0';
+        render();
+      };
+
+      const handle = (button) => {
+        const value = button.dataset.value;
+        const action = button.dataset.action;
+        if (action === 'clear') return clear();
+        if (action === 'delete') return del();
+        if (action === 'equals') return equals();
+        if (value >= '0' && value <= '9') return inputDigit(value);
+        if (value === '.') return inputDecimal();
+        if (value === '%') return percent();
+        if (['+', '−', '×', '÷'].includes(value)) return chooseOperator(value);
+      };
+
+      document.querySelector('.keys').addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (button) handle(button);
+      });
+
+      document.addEventListener('keydown', (event) => {
+        const key = event.key;
+        if (key >= '0' && key <= '9') inputDigit(key);
+        else if (key === '.' || key === ',') inputDecimal();
+        else if (key === '+') chooseOperator('+');
+        else if (key === '-') chooseOperator('−');
+        else if (key === '*') chooseOperator('×');
+        else if (key === '/') { event.preventDefault(); chooseOperator('÷'); }
+        else if (key === '%') percent();
+        else if (key === 'Enter' || key === '=') { event.preventDefault(); equals(); }
+        else if (key === 'Backspace') del();
+        else if (key === 'Escape') clear();
+      });
+    })();
+  </script>
+</body>
+</html>
+```
+
+Melhorias de Design e Interação
+
+O visual foi refinado para transmitir maior sofisticação, e as teclas agora oferecem um feedback tátil mais agradável.
+
+· Animações nas teclas: Cada botão agora possui um efeito de escala e mudança de cor ao ser pressionado, além de um brilho sutil ao passar o mouse, tornando a interação mais responsiva e divertida.
+· Tela com feedback visual: O visor principal executa uma animação de "pop" a cada atualização, destacando a mudança nos números e resultados.
+· Estética profissional: O layout foi ajustado com novas sombras, bordas sutis, um indicador de status pulsante no título e uma paleta de cores mais coesa, remetendo a interfaces modernas.
+· Melhorias de acessibilidade: Foram adicionados estilos de foco visível para navegação via teclado e uma preferência por movimento reduzido para usuários sensíveis a animações.
